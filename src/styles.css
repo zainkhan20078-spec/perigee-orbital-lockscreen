@@ -1,0 +1,875 @@
+:root {
+  /* Surface & Canvas Palette (Atmospheric Minimalism & High-Craft Dark UI) */
+  --bg-void: #07080B;
+  --bg-surface-elevated: rgba(18, 21, 28, 0.72);
+  --bg-surface-glass: rgba(255, 255, 255, 0.035);
+  --bg-surface-glass-hover: rgba(255, 255, 255, 0.07);
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(245, 158, 11, 0.45);
+
+  /* Typography Hierarchy & WCAG AA Contrast Tokens */
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-muted: #475569;
+
+  /* Accent & Semantic Milestone Tokens */
+  --accent-primary: #F59E0B;       /* Solar Amber */
+  --accent-glow: rgba(245, 158, 11, 0.22);
+  --accent-secondary: #38BDF8;     /* Telemetry Cyan */
+  --accent-secondary-glow: rgba(56, 189, 248, 0.2);
+  --state-resolved: #10B981;       /* Emerald Verification */
+  --state-active: #F59E0B;         /* Active Pulse Amber */
+  --state-pending: #334155;        /* Dormant Slate */
+
+  /* Font Stack Tokens */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Spatial & Safe-Area Environmental Variables */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --os-clock-void-height: clamp(6.75rem, 15dvh, 9.75rem);
+
+  /* Z-Index Stacking Context Registry */
+  --z-canvas: 1;
+  --z-ambient: 2;
+  --z-safe-blueprint: 5;
+  --z-main-ui: 10;
+  --z-os-bar: 20;
+  --z-controls: 30;
+  --z-modal: 50;
+
+  /* Motion & Transition Tokens */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-fast: 180ms var(--ease-out-expo);
+  --transition-smooth: 360ms var(--ease-out-expo);
+}
+
+/* Theme Variant: Deep Cryo Cyan */
+[data-theme="cryo-cyan"] {
+  --accent-primary: #38BDF8;
+  --accent-glow: rgba(56, 189, 248, 0.22);
+  --accent-secondary: #A855F7;
+  --border-active: rgba(56, 189, 248, 0.45);
+  --state-active: #38BDF8;
+}
+
+/* Theme Variant: Crimson Redline */
+[data-theme="crimson-redline"] {
+  --accent-primary: #F43F5E;
+  --accent-glow: rgba(244, 63, 94, 0.24);
+  --accent-secondary: #F59E0B;
+  --border-active: rgba(244, 63, 94, 0.48);
+  --state-active: #F43F5E;
+}
+
+/* Reset & Lock-Screen Viewport Enforcement */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+}
+
+/* Ambient Background Radial Spotlight & Subtle Noise Grid */
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ambient);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 42%, var(--accent-glow) 0%, rgba(56, 189, 248, 0.04) 38%, transparent 72%),
+    linear-gradient(180deg, rgba(7, 8, 11, 0.4) 0%, rgba(7, 8, 11, 0.85) 100%);
+  transition: background var(--transition-smooth);
+}
+
+.telemetry-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ambient);
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 85%);
+}
+
+/* Background Canvas Layer */
+#orbital-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  z-index: var(--z-canvas);
+  pointer-events: none;
+  display: block;
+}
+
+/* ==========================================================================
+   MASTER LOCK SCREEN SPATIAL GRID TOPOLOGY
+   ========================================================================== */
+.lockscreen-viewport {
+  position: relative;
+  z-index: var(--z-main-ui);
+  width: 100dvw;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows:
+    /* Row 1: Dedicated Hardware/OS Clock Safe-Area Void */
+    max(var(--safe-top), var(--os-clock-void-height))
+    /* Row 2: Primary Horological Countdown Core */
+    minmax(0, 1fr)
+    /* Row 3: Chronological Milestone State Machine & Controls */
+    auto;
+  padding-left: max(var(--safe-left), clamp(1rem, 3.5dvw, 2.5rem));
+  padding-right: max(var(--safe-right), clamp(1rem, 3.5dvw, 2.5rem));
+  padding-bottom: max(var(--safe-bottom), clamp(0.75rem, 2dvh, 1.5rem));
+  gap: clamp(0.5rem, 1.5dvh, 1.25rem);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   ZONE 1: NATIVE OS SAFE-AREA RESERVATION VOID
+   ========================================================================== */
+.os-safe-zone {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: max(var(--safe-top), 0.65rem);
+  padding-bottom: 0.35rem;
+  transform: translateZ(0);
+  will-change: transform;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+/* Blueprint inspection mode highlights the collision-free OS zone */
+body.show-safe-blueprint .os-safe-zone {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(56, 189, 248, 0.06),
+    rgba(56, 189, 248, 0.06) 8px,
+    rgba(56, 189, 248, 0.015) 8px,
+    rgba(56, 189, 248, 0.015) 16px
+  );
+  border: 1px dashed rgba(56, 189, 248, 0.55);
+  border-radius: 14px;
+  padding-inline: 1rem;
+}
+
+.safe-blueprint-badge {
+  display: none;
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+  background: rgba(7, 8, 11, 0.85);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+body.show-safe-blueprint .safe-blueprint-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Simulated Native OS Status Bar & System Clock (Demonstrates zero collision) */
+.os-status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(248, 250, 252, 0.78);
+  letter-spacing: 0.02em;
+}
+
+.os-notch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-secondary);
+}
+
+.os-native-clock-cluster {
+  display: flex;
+   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-top: auto;
+  margin-bottom: auto;
+  opacity: 0.85;
+  transition: opacity var(--transition-fast);
+}
+
+body.hide-os-simulation .os-native-clock-cluster,
+body.hide-os-simulation .os-status-strip {
+  opacity: 0.12;
+}
+
+.os-system-date {
+  font-family: var(--font-sans);
+  font-size: clamp(0.7rem, 1.3dvh, 0.825rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.os-system-time {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 3.2dvh, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: rgba(248, 250, 252, 0.9);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   ZONE 2: PRIMARY HOROLOGICAL COUNTDOWN CORE & EPHEMERIS DIAL
+   ========================================================================== */
+.horology-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+}
+
+.orbital-dial-container {
+  position: relative;
+  width: min(86dvw, 44dvh, 430px);
+  height: min(86dvw, 44dvh, 430px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbital-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 0 24px var(--accent-glow));
+}
+
+.dial-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 2;
+}
+
+.dial-subtrack {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.04);
+  stroke-width: 1;
+  stroke-dasharray: 3 6;
+}
+
+.dial-progress {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 3.25;
+  stroke-linecap: round;
+  transition: stroke var(--transition-smooth);
+}
+
+.dial-seconds-arc {
+  fill: none;
+  stroke: var(--accent-secondary);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.orbital-satellite {
+  fill: var(--text-primary);
+  stroke: var(--accent-primary);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 8px var(--accent-primary));
+}
+
+/* Inner Telemetry Readout Positioned Inside Orbital Ring */
+.countdown-core-readout {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.25rem;
+  width: 88%;
+}
+
+.mission-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid var(--border-active);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 1.2dvw, 0.7rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+  margin-bottom: 0.45rem;
+}
+
+.live-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+  box-shadow: 0 0 8px var(--accent-primary);
+  animation: pulseGlow 1.8s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.45); opacity: 0.45; }
+}
+
+.deadline-title {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.2dvw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  max-width: 26ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tabular Numeric Matrix */
+.countdown-matrix {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  align-items: baseline;
+  justify-content: center;
+  gap: clamp(0.35rem, 1.4dvw, 0.75rem);
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1;
+  line-height: 0.95;
+  margin: 0.15rem 0 0.45rem;
+}
+
+.time-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.time-value {
+  font-size: clamp(1.85rem, 5.6dvw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+}
+
+.time-unit {
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 1dvw, 0.65rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+.time-sep {
+  font-family: var(--font-mono);
+  font-size: clamp(1.25rem, 3.5dvw, 2rem);
+  font-weight: 400;
+  color: var(--text-muted);
+  align-self: flex-start;
+  margin-top: 0.15em;
+}
+
+/* High-Frequency Sub-Second rAF Micro-Readout */
+.subsecond-telemetry-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(7, 8, 11, 0.75);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.68rem, 1.3dvw, 0.78rem);
+  color: var(--text-secondary);
+}
+
+.ms-digits {
+  color: var(--accent-secondary);
+  font-weight: 600;
+}
+
+.completion-readout {
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   ZONE 3: JSON-DRIVEN MILESTONE STATE MACHINE & GLASSMORPHIC DOCK
+   ========================================================================== */
+.milestone-dock {
+  background: var(--bg-surface-elevated);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  padding: clamp(0.85rem, 2dvh, 1.25rem) clamp(1rem, 2.5dvw, 1.5rem);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dock-title-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dock-heading {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.milestone-counter-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-surface-glass);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sequential Milestone List with CSS Pseudo-Class State Delineation */
+.milestone-timeline {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+  position: relative;
+}
+
+.milestone-node {
+  position: relative;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  background: var(--bg-surface-glass);
+  border: 1px solid var(--border-hairline);
+  transition:
+    transform var(--transition-fast),
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  overflow: hidden;
+}
+
+.milestone-node:hover {
+  background: var(--bg-surface-glass-hover);
+  transform: translateY(-2px);
+}
+
+/* CSS Pseudo-classes & Data-State Selectors for Resolved / Active / Pending */
+.milestone-node::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--state-pending);
+  transition: background-color var(--transition-smooth);
+}
+
+.milestone-node[data-state="resolved"] {
+  opacity: 0.68;
+  border-color: rgba(16, 185, 129, 0.22);
+}
+
+.milestone-node[data-state="resolved"]::before {
+  background: var(--state-resolved);
+}
+
+.milestone-node[data-state="resolved"] .node-title {
+  text-decoration: line-through;
+  text-decoration-color: rgba(148, 163, 184, 0.45);
+  color: var(--text-secondary);
+}
+
+.milestone-node[data-state="active"] {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: var(--border-active);
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.12);
+}
+
+.milestone-node[data-state="active"]::before {
+  background: var(--state-active);
+  box-shadow: 0 0 10px var(--state-active);
+}
+
+.milestone-node[data-state="pending"] {
+  opacity: 0.75;
+}
+
+/* First and Last Pseudo-class treatments */
+.milestone-node:first-child .node-phase-code::after {
+  content: " • INIT";
+  opacity: 0.6;
+}
+
+.milestone-node:last-child .node-phase-code::after {
+  content: " • ZERO";
+  color: var(--accent-primary);
+}
+
+.node-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.node-phase-code {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.node-status-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+}
+
+.milestone-node[data-state="resolved"] .node-status-indicator {
+  background: rgba(16, 185, 129, 0.18);
+  color: var(--state-resolved);
+}
+
+.milestone-node[data-state="active"] .node-status-indicator {
+  background: rgba(245, 158, 11, 0.22);
+  color: var(--state-active);
+  animation: pulseGlow 1.6s infinite ease-in-out;
+}
+
+.milestone-node[data-state="pending"] .node-status-indicator {
+  background: rgba(51, 65, 85, 0.4);
+  color: var(--text-muted);
+}
+
+.node-title {
+  font-family: var(--font-sans);
+  font-size: clamp(0.76rem, 1.3dvw, 0.85rem);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Temporal Scrubber & Utility Bar */
+.telemetry-utility-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-hairline);
+  flex-wrap: wrap;
+}
+
+.scrubber-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1;
+  min-width: 200px;
+}
+
+.scrubber-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.temporal-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+  cursor: pointer;
+}
+
+.temporal-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 10px var(--accent-primary);
+  cursor: grab;
+  border: 2px solid var(--text-primary);
+}
+
+.utility-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--bg-surface-glass);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.hud-btn:hover,
+.hud-btn[aria-pressed="true"] {
+  color: var(--text-primary);
+  background: var(--bg-surface-glass-hover);
+  border-color: var(--border-active);
+}
+
+.hud-btn-primary {
+  color: var(--accent-primary);
+  border-color: rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+/* ==========================================================================
+   RESPONSIVE @MEDIA BREAKPOINTS (MOBILE PORTRAIT vs DESKTOP TELEMETRY DECK)
+   ========================================================================== */
+@media (max-width: 767px) {
+  .milestone-timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .orbital-dial-container {
+    width: min(82dvw, 37dvh, 340px);
+    height: min(82dvw, 37dvh, 340px);
+  }
+
+  .milestone-node {
+    padding: 0.5rem 0.65rem;
+  }
+
+  .scrubber-label span.hide-sm {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 640px) {
+  .lockscreen-viewport {
+    grid-template-columns: 1.08fr 0.92fr;
+    grid-template-rows:
+      max(var(--safe-top), 6.25rem)
+      minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem 2.5rem;
+  }
+
+  .os-safe-zone {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 0.5rem;
+  }
+
+  .os-native-clock-cluster {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .horology-stage {
+    grid-column: 1 / 2;
+    height: 100%;
+  }
+
+  .orbital-dial-container {
+    width: min(44dvw, 62dvh, 500px);
+    height: min(44dvw, 62dvh, 500px);
+  }
+
+  .milestone-dock {
+    grid-column: 2 / 3;
+    align-self: center;
+    padding: 1.5rem;
+  }
+
+  .milestone-timeline {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+}
+
+/* Modal / Drawer Inspector for Deliverable JSON Payload & Deadline Customizer */
+.inspector-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: rgba(7, 8, 11, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+
+.inspector-modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.inspector-card {
+  width: min(94dvw, 860px);
+  max-height: 86dvh;
+  background: #0D1017;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.inspector-body {
+  padding: 1.25rem 1.5rem;
+  overflow-y: auto;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.code-pre {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.55;
+  background: #06070A;
+  border: 1px solid var(--border-hairline);
+  border-radius: 12px;
+  padding: 1rem;
+  overflow-x: auto;
+  color: #E2E8F0;
+  user-select: text;
+}
