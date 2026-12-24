@@ -1,397 +1,80 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="obsidian-amber">
+<!doctype html>
+<html lang="en" data-theme="night">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#07080B" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>PERIGEE-09 // Orbital Telemetry Countdown Lock Screen</title>
-
-  <!-- Tailwind CSS v4 CDN for utility augmentation -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-
-  <!-- Google Fonts: Space Grotesk, JetBrains Mono, Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- ==========================================================================
-       ISOLATED CSS3 DESIGN TOKEN SYSTEM & SPATIAL ARCHITECTURE
-       ========================================================================== -->
-  <link rel="stylesheet" href="src/styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1d33">
+  <meta name="description" content="A countdown lock screen that draws your deadline as an orbit.">
+  <title>Perigee</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f0b44c' stroke-width='3'/%3E%3Ccircle cx='24' cy='8' r='4.5' fill='%23f0b44c'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&display=swap">
+  <link rel="stylesheet" href="src/styles.css">
+  <script src="src/app.js" defer></script>
 </head>
 <body>
-  <!-- Hardware-Accelerated Subtle Orbital Particle Field Canvas -->
-  <canvas id="orbital-canvas" aria-hidden="true"></canvas>
-
-  <!-- Ambient Lighting & Telemetry Grid Overlays -->
-  <div class="ambient-backdrop" aria-hidden="true"></div>
-  <div class="telemetry-grid-overlay" aria-hidden="true"></div>
-
-  <!-- ==========================================================================
-       SEMANTIC LOCK SCREEN APPLICATION VIEWPORT
-       ========================================================================== -->
-  <main class="lockscreen-viewport" role="main" aria-label="Countdown Lock Screen Interface">
-
-    <!-- ZONE 1: NATIVE OS SAFE-AREA RESERVATION VOID (env(safe-area-inset-top)) -->
-    <header class="os-safe-zone" id="os-safe-zone" aria-label="Native OS Status and System Clock Safe Area">
-      <div class="os-status-strip">
-        <div class="flex items-center gap-2">
-          <svg class="w-3.5 h-3.5 text-amber-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
-          </svg>
-          <span class="font-mono text-[11px] tracking-wider uppercase text-slate-300">LOCKED // TELEMETRY-OS</span>
-        </div>
-
-        <div class="os-notch-pill" title="Hardware Safe-Area Isolation Zone">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          <span>SAFE-VOID: env(safe-area-inset-top)</span>
-        </div>
-
-        <div class="flex items-center gap-2.5 font-mono text-[11px] text-slate-300">
-          <span id="fps-telemetry" title="requestAnimationFrame Render Cadence">60 FPS</span>
-          <span>100%</span>
-        </div>
-      </div>
-
-      <!-- Simulated Native OS Clock Layer (Protected from CLS & DOM Collision) -->
-      <div class="os-native-clock-cluster">
-        <span class="os-system-date" id="os-system-date">THU, OCT 24</span>
-        <time class="os-system-time" id="os-system-time" datetime="">09:41</time>
-      </div>
-
-      <!-- Blueprint Diagnostic Badge (Visible when Safe-Area Guide is toggled) -->
-      <div class="safe-blueprint-badge">
-        <span>CLS-0 COLLISION-FREE OS RESERVATION ZONE</span>
-      </div>
+  <main class="screen">
+    <header class="clock">
+      <span id="clock-date"></span>
+      <time id="clock-time"></time>
     </header>
 
-    <!-- ZONE 2: PRIMARY HOROLOGICAL COUNTDOWN CORE & CONCENTRIC SVG DIAL -->
-    <section class="horology-stage" aria-label="Primary Mission Countdown">
-      <div class="orbital-dial-container">
-        <!-- Concentric SVG Ephemeris Progress Ring -->
-        <svg class="orbital-svg" viewBox="0 0 360 360" aria-hidden="true">
-          <!-- Outer 60-Tick Horological Bezel -->
-          <g id="svg-degree-ticks"></g>
-
-          <!-- Dashed Sub-Orbital Reference Ring -->
-          <circle class="dial-subtrack" cx="180" cy="180" r="152"></circle>
-
-          <!-- Primary Mission Track & Animated Progress Arc -->
-          <circle class="dial-track" cx="180" cy="180" r="166"></circle>
-          <circle
-            id="svg-mission-progress"
-            class="dial-progress"
-            cx="180"
-            cy="180"
-            r="166"
-            stroke-dasharray="1043.01"
-            stroke-dashoffset="260"
-          ></circle>
-
-          <!-- High-Frequency 60-Second Inner Sweep Arc -->
-          <circle
-            id="svg-seconds-arc"
-            class="dial-seconds-arc"
-            cx="180"
-            cy="180"
-            r="142"
-            stroke-dasharray="892.21"
-            stroke-dashoffset="446"
-          ></circle>
-
-          <!-- Milestone Orbital Perimeter Markers -->
-          <g id="svg-milestone-markers"></g>
-
-          <!-- Orbiting Seconds Satellite Marker -->
-          <circle id="svg-satellite" class="orbital-satellite" cx="346" cy="180" r="4.5"></circle>
-        </svg>
-
-        <!-- Central Tabular Countdown Readout -->
-        <div class="countdown-core-readout">
-          <div class="mission-tag-pill">
-            <span class="live-pulse-dot"></span>
-            <span id="mission-code-label">PERIGEE-09 // T-MINUS</span>
-          </div>
-
-          <h1 class="deadline-title" id="deadline-title">ARTEMIS LUNAR INSERTION</h1>
-
-          <!-- Tabular Countdown Digits (DDD : HH : MM : SS) -->
-          <div class="countdown-matrix" role="timer" aria-live="polite" aria-atomic="true">
-            <div class="time-cell">
-              <span class="time-value" id="cd-days">003</span>
-              <span class="time-unit">DAYS</span>
-            </div>
-            <span class="time-sep" aria-hidden="true">:</span>
-            <div class="time-cell">
-              <span class="time-value" id="cd-hours">14</span>
-              <span class="time-unit">HRS</span>
-            </div>
-            <span class="time-sep" aria-hidden="true">:</span>
-            <div class="time-cell">
-              <span class="time-value" id="cd-minutes">28</span>
-              <span class="time-unit">MIN</span>
-            </div>
-            <span class="time-sep" aria-hidden="true">:</span>
-            <div class="time-cell">
-              <span class="time-value" id="cd-seconds">49</span>
-              <span class="time-unit">SEC</span>
-            </div>
-          </div>
-
-          <!-- High-Precision Sub-Second Delta & Orbital Completion Bar -->
-          <div class="subsecond-telemetry-bar">
-            <span>Δt <strong class="ms-digits" id="cd-milliseconds">.000</strong> ms</span>
-            <span class="text-slate-600">|</span>
-            <span>ORBIT <strong class="completion-readout" id="cd-progress-pct">74.2%</strong></span>
-          </div>
-
-          <!-- Target ISO 8601 Reference Timestamp -->
-          <p class="mt-2 font-mono text-[10px] tracking-widest uppercase text-slate-400">
-            TARGET ISO: <span id="target-iso-display" class="text-slate-300">2026-04-05T18:00:00Z</span>
-          </p>
-        </div>
+    <section class="dial" aria-labelledby="mission-title">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <g id="ticks"></g>
+        <circle class="track" cx="200" cy="200" r="176"></circle>
+        <circle id="progress" class="progress" cx="200" cy="200" r="176" pathLength="1"></circle>
+        <g id="markers"></g>
+        <circle id="craft" class="craft" r="8"></circle>
+      </svg>
+      <div class="readout" role="timer" aria-live="off">
+        <div class="days"><span id="days">0</span><small id="days-unit">days</small></div>
+        <div class="time" id="hms">00:00:00</div>
       </div>
     </section>
 
-    <!-- ZONE 3: MILESTONE STATE MACHINE DOCK & INTERACTIVE TEMPORAL CONTROLS -->
-    <section class="milestone-dock" aria-label="Sequential Milestone Timeline">
-      <div class="dock-header">
-        <div class="dock-title-cluster">
-          <span class="dock-heading">CHRONOLOGICAL MILESTONE VECTOR</span>
-          <span class="milestone-counter-badge" id="milestone-summary-badge">2/4 RESOLVED</span>
-        </div>
-
-        <!-- Preset & Custom Deadline Selector -->
-        <div class="flex items-center gap-1.5">
-          <button type="button" class="hud-btn" id="btn-preset-cycle" title="Switch Mission Preset">
-            <span>PRESET:</span>
-            <strong class="text-slate-200" id="active-preset-name">ARTEMIS-III</strong>
-          </button>
-          <button type="button" class="hud-btn" id="btn-theme-cycle" title="Cycle Telemetry Color Theme">
-            <span>THEME</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Dynamically Injected via DocumentFragment by MilestoneStateMachine -->
-      <ol class="milestone-timeline" id="milestone-list" aria-label="Mission Milestones"></ol>
-
-      <!-- Interactive Temporal Scrubbing & System Architecture Controls -->
-      <div class="telemetry-utility-bar">
-        <div class="scrubber-group">
-          <label for="temporal-scrubber" class="scrubber-label">
-            <span>TIME SCRUB</span>
-            <span class="hide-sm text-amber-400" id="scrub-mode-indicator">[LIVE rAF]</span>
-          </label>
-          <input
-            type="range"
-            id="temporal-scrubber"
-            class="temporal-slider"
-            min="0"
-            max="1000"
-            value="620"
-            aria-label="Simulate timeline progression across milestones"
-          />
-          <button type="button" class="hud-btn" id="btn-reset-live" title="Return to real-time clock">
-            LIVE
-          </button>
-        </div>
-
-        <div class="utility-actions">
-          <button
-            type="button"
-            class="hud-btn"
-            id="btn-toggle-blueprint"
-            aria-pressed="false"
-            title="Toggle Safe-Area & CLS Collision Blueprint Overlay"
-          >
-            <span>SAFE-AREA GUIDE</span>
-          </button>
-          <button
-            type="button"
-            class="hud-btn"
-            id="btn-open-customizer"
-            title="Configure Custom ISO Deadline & Milestones"
-          >
-            <span>CONFIGURE</span>
-          </button>
-          <button
-            type="button"
-            class="hud-btn hud-btn-primary"
-            id="btn-open-payload"
-            title="Inspect Architecture & Deliverable JSON Metadata Payload"
-          >
-            <span>JSON SPEC & PAYLOAD</span>
-          </button>
-        </div>
-      </div>
+    <section class="mission">
+      <h1 id="mission-title"></h1>
+      <p id="mission-target"></p>
+      <ol id="milestones"></ol>
     </section>
+
+    <footer class="controls">
+      <div class="scrub">
+        <label for="scrubber">Preview</label>
+        <input id="scrubber" type="range" min="0" max="1000" value="0">
+        <button id="live" type="button" disabled>Live</button>
+      </div>
+      <div class="options">
+        <label class="sr-only" for="preset">Countdown</label>
+        <select id="preset"></select>
+        <button id="customize" type="button">Set a deadline</button>
+        <fieldset id="themes">
+          <legend class="sr-only">Theme</legend>
+          <label title="Night"><input type="radio" name="theme" value="night" checked><span class="sr-only">Night</span></label>
+          <label title="Dawn"><input type="radio" name="theme" value="dawn"><span class="sr-only">Dawn</span></label>
+          <label title="Eclipse"><input type="radio" name="theme" value="eclipse"><span class="sr-only">Eclipse</span></label>
+        </fieldset>
+      </div>
+    </footer>
   </main>
 
-  <!-- ==========================================================================
-       MODAL 1: ARCHITECTURE & JSON METADATA PAYLOAD INSPECTOR
-       ========================================================================== -->
-  <aside
-    class="inspector-modal-backdrop"
-    id="payload-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="payload-modal-title"
-  >
-    <div class="inspector-card">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-white/[0.02]">
-        <div>
-          <span class="font-mono text-[11px] uppercase tracking-widest text-amber-400">DELIVERABLE SPECIFICATION</span>
-          <h2 id="payload-modal-title" class="text-base font-semibold text-white font-['Space_Grotesk']">
-            System Architecture & Structured JSON Metadata Payload
-          </h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" class="hud-btn hud-btn-primary" id="btn-copy-json">
-            COPY JSON PAYLOAD
-          </button>
-          <button type="button" class="hud-btn" id="btn-close-payload">
-            ESC / CLOSE
-          </button>
-        </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="form" method="dialog">
+      <h2 id="dialog-title">Set a deadline</h2>
+      <label>What are you counting down to?
+        <input id="field-title" type="text" required maxlength="40" placeholder="Thesis due">
+      </label>
+      <label>When is it?
+        <input id="field-target" type="datetime-local" required>
+      </label>
+      <p class="hint">Saved on this device. Checkpoints are placed at a quarter, half and three quarters of the way.</p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" class="primary">Start countdown</button>
       </div>
-
-      <div class="inspector-body space-y-5">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-            <div class="font-mono text-[11px] text-amber-400 uppercase">1. Conceptual Title</div>
-            <div class="mt-1 font-semibold text-white text-sm" id="meta-title-preview"></div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-            <div class="font-mono text-[11px] text-sky-400 uppercase">2. Temporal Engine</div>
-            <div class="mt-1 text-xs text-slate-300">
-              Drift-free <code>requestAnimationFrame</code> delta solver fused with high-resolution epoch timestamps and tabular-nums layout locks.
-            </div>
-          </div>
-          <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-            <div class="font-mono text-[11px] text-emerald-400 uppercase">3. Milestone DOM Pipeline</div>
-            <div class="mt-1 text-xs text-slate-300">
-              Single-reflow <code>DocumentFragment</code> batch injection with deterministic state transitions (<code>resolved</code>, <code>active</code>, <code>pending</code>).
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="font-mono text-xs uppercase tracking-wider text-slate-300">
-              Midjourney v6 / DALL-E 3 Cover Synthesis Prompt
-            </span>
-            <button type="button" class="hud-btn" id="btn-copy-prompt">COPY PROMPT</button>
-          </div>
-          <div id="meta-prompt-preview" class="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/30 font-mono text-xs text-amber-100 select-all"></div>
-        </div>
-
-        <div>
-          <div class="font-mono text-xs uppercase tracking-wider text-slate-300 mb-2">
-            Complete Structured JSON Metadata Payload
-          </div>
-          <pre class="code-pre" id="json-payload-viewer"></pre>
-        </div>
-      </div>
-    </div>
-  </aside>
-
-  <!-- ==========================================================================
-       MODAL 2: CUSTOM DEADLINE & MILESTONE EDITOR
-       ========================================================================== -->
-  <aside
-    class="inspector-modal-backdrop"
-    id="customizer-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="customizer-modal-title"
-  >
-    <div class="inspector-card max-w-xl">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-white/[0.02]">
-        <div>
-          <span class="font-mono text-[11px] uppercase tracking-widest text-sky-400">MISSION CONFIGURATION</span>
-          <h2 id="customizer-modal-title" class="text-base font-semibold text-white font-['Space_Grotesk']">
-            Customize Your Deadline & Telemetry Parameters
-          </h2>
-        </div>
-        <button type="button" class="hud-btn" id="btn-close-customizer">CLOSE</button>
-      </div>
-
-      <form id="custom-deadline-form" class="inspector-body space-y-4">
-        <div>
-          <label class="block font-mono text-xs uppercase text-slate-300 mb-1" for="input-mission-title">
-            Deadline Title
-          </label>
-          <input
-            id="input-mission-title"
-            type="text"
-            required
-            maxlength="42"
-            class="w-full px-3.5 py-2 rounded-lg bg-black/60 border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-amber-400"
-            placeholder="e.g. GOOGLE I/O KEYNOTE LAUNCH"
-          />
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-mono text-xs uppercase text-slate-300 mb-1" for="input-mission-code">
-              Telemetry Tag Code
-            </label>
-            <input
-              id="input-mission-code"
-              type="text"
-              required
-              maxlength="24"
-              class="w-full px-3.5 py-2 rounded-lg bg-black/60 border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-amber-400"
-              placeholder="MISSION-01 // T-MINUS"
-            />
-          </div>
-          <div>
-            <label class="block font-mono text-xs uppercase text-slate-300 mb-1" for="input-target-hours">
-              Target Offset (Hours from Now)
-            </label>
-            <input
-              id="input-target-hours"
-              type="number"
-              min="0.1"
-              max="8760"
-              step="0.5"
-              required
-              value="72"
-              class="w-full px-3.5 py-2 rounded-lg bg-black/60 border border-white/15 text-white font-mono text-sm focus:outline-none focus:border-amber-400"
-            />
-          </div>
-        </div>
-
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" class="hud-btn" id="btn-cancel-customizer">CANCEL</button>
-          <button type="submit" class="hud-btn hud-btn-primary">APPLY DEADLINE VECTOR</button>
-        </div>
-      </form>
-    </div>
-  </aside>
-
-  <!-- ==========================================================================
-       DELIVERABLE REQUIREMENT: STRUCTURED JSON METADATA PAYLOAD
-       ========================================================================== -->
-  <script id="project-metadata-payload" type="application/json">
-{
-  "projectTitle": "PERIGEE-09 // Orbital Ephemeris & Horological Telemetry Lock Screen",
-  "missionDirective": "Your Deadline, Your Design: Create a Countdown Lock Screen",
-  "architecturalDescription": {
-    "domStructureAndSpatialMapping": "The application implements a strict 100dvw x 100dvh zero-scroll CSS Grid topology partitioned into three deterministic vertical zones on portrait viewports and a split-horizon telemetry deck on desktop viewports. Zone 1 enforces a hardware-accelerated spatial void using max(env(safe-area-inset-top, 0px), var(--os-clock-void-height)) and isolated z-index stacking contexts (--z-os-bar: 20) to accommodate native OS status bars, hardware notches, and system clocks with zero Cumulative Layout Shift (CLS). Zone 2 houses a concentric SVG orbital ephemeris dial surrounding a tabular-nums countdown matrix. Zone 3 anchors a glassmorphic milestone dock.",
-    "stateManagementAndMilestonePipeline": "A decoupled MilestoneStateMachine ingests a chronologically sorted JSON schema containing start/target ISO 8601 bounds and discrete phase thresholds. Initial DOM population executes in a single batch reflow using document.createDocumentFragment(). Subsequent frame ticks evaluate normalized mission progress (0.0 to 1.0) and mutate only dirty data-state attributes ('resolved', 'active', 'pending'), allowing CSS pseudo-classes (::before, :first-child, :last-child) and attribute selectors to drive GPU-composited visual transitions without DOM thrashing.",
-    "algorithmicTimeTrackingEngine": "The TemporalEngine class bypasses setInterval and setTimeout entirely to eliminate cumulative timer drift and background tab throttling inaccuracies. Each render tick is scheduled via window.requestAnimationFrame(), computing exact delta time (targetEpochMs - currentEpochMs) against an immutable ISO 8601 target timestamp. Sub-second millisecond telemetry, SVG stroke-dashoffset ephemeris arcs, and a 60Hz orbital satellite marker are interpolated directly within the rAF loop while DOM text mutations are guarded by value-memoization caches."
-  },
-  "generativeCoverImagePrompt": "Ultra-high-fidelity industrial UI/UX product photography of a frameless obsidian-glass smartphone lock screen floating in a dark aerospace telemetry laboratory, displaying a precision horological countdown interface named 'PERIGEE-09'. Concentric glowing solar-amber (#F59E0B) and telemetry-cyan (#38BDF8) orbital SVG progress rings surround razor-sharp tabular monospace countdown digits '003:14:28:49.842'. Below the dial sits a smoked-glass frosted dock with four chronological milestone nodes showing emerald verification glyphs and an active amber pulse. Deep-space carbon void background (#07080B) with subtle micro-starfield particles, Braun and Teenage Engineering inspired minimalist geometry, dramatic rim lighting, 8k resolution, octane render, photorealistic macro lens --ar 16:9 --v 6.0 --style raw"
-}
-  </script>
-
-  <!-- ==========================================================================
-       MODULAR VANILLA ES6+ JAVASCRIPT ENGINE
-       ========================================================================== -->
-  <script src="src/app.js" defer></script>
+    </form>
+  </dialog>
 </body>
 </html>
