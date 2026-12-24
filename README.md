@@ -1,31 +1,29 @@
 # Perigee
 
-**A countdown lock screen styled like a mission-control display.** An orbital dial tracks progress toward a deadline while milestones resolve one by one. It is plain HTML, CSS and JavaScript with no build step.
+**A countdown lock screen that draws your deadline as an orbit.** The marker travels once around the dial between the day you start and the moment you are waiting for, passing each milestone on the way.
 
-![HTML5](https://img.shields.io/badge/HTML5-e34f26)
-![CSS3](https://img.shields.io/badge/CSS3-1572b6)
-![Vanilla JavaScript](https://img.shields.io/badge/JavaScript-vanilla-f7df1e)
-
-![Perigee demo: scrubbing the timeline, then switching themes and presets](docs/media/demo.gif)
+<p align="center">
+  <a href="docs/media/demo.mp4"><img src="docs/media/demo.gif" width="900" alt="Captioned walkthrough of Perigee: previewing the timeline by dragging, switching between three themes and setting a custom deadline"></a>
+</p>
+<p align="center"><sub>19-second walkthrough. <a href="docs/media/demo.mp4">Watch it in full quality (MP4)</a>.</sub></p>
 
 ## Features
 
-- **Live countdown** driven by `requestAnimationFrame` and the system clock, so it does not drift
-- **Milestones** that move from pending to active to resolved as time passes
-- **Time scrubber** to preview any point on the timeline, then jump back to live
-- **Three themes:** amber, cyan and crimson
-- **Three presets** plus a form for your own deadline
-- **Responsive layout** that keeps clear of the phone's clock and notch
+- **Set your own deadline** with a name, date and time. It is saved on your device, along with your theme.
+- **Milestones** sit on the dial and in a list that says how long is left until each one.
+- **Preview** any moment by dragging the slider, then press **Live** to return to now.
+- **Three themes:** Night, Dawn and Eclipse.
+- **Phone and desktop layouts**, with room left for a phone's clock and notch.
 
 ## Screenshots
 
-| Amber | Cyan |
+| Night | Dawn |
 | --- | --- |
-| ![Amber theme](docs/media/lockscreen.png) | ![Cyan theme](docs/media/theme-cryo-cyan.png) |
-| **Crimson** | **Custom deadline** |
-| ![Crimson theme](docs/media/theme-crimson.png) | ![Custom deadline form](docs/media/configure.png) |
+| ![Night theme](docs/media/night.png) | ![Dawn theme](docs/media/dawn.png) |
+| **Eclipse** | **Set a deadline** |
+| ![Eclipse theme](docs/media/eclipse.png) | ![Set a deadline](docs/media/set-deadline.png) |
 
-<p align="center"><img src="docs/media/mobile.png" alt="Perigee on a phone-sized screen" width="280"></p>
+<p align="center"><img src="docs/media/phone.png" alt="Perigee on a phone-sized screen" width="280"></p>
 
 ## Run it
 
@@ -33,21 +31,22 @@
 git clone https://github.com/zainkhan20078-spec/perigee-orbital-lockscreen.git
 ```
 
-Open `index.html` in a browser. An internet connection is needed because Tailwind CSS and the fonts load from a CDN.
+Open `index.html` in a browser. There is nothing to install or build.
 
-## Project structure
+## How it works
 
-```
-index.html       Markup
-src/styles.css   Design tokens, layout and themes
-src/app.js       Countdown engine, milestones, particle canvas and controls
-```
+| File | Purpose |
+| --- | --- |
+| `index.html` | Structure |
+| `src/styles.css` | Layout and the three themes |
+| `src/app.js` | Countdown, orbit, milestones and saved settings |
+
+The time left is worked out from the system clock on every frame, so the countdown does not drift. The typeface is [B612](https://fonts.google.com/specimen/B612), designed for aircraft cockpit screens. It loads from Google Fonts, and a system font is used offline.
 
 ## Limitations
 
-- This is a web prototype. It does not replace a phone's real lock screen.
-- Preset deadlines are set relative to page load, and custom deadlines are not saved after a reload.
-- The missions shown are fictional sample data.
+- This is a web page. It does not replace a phone's real lock screen.
+- The three built-in countdowns are sample data, set relative to when the page loads.
 
 ## License
 
