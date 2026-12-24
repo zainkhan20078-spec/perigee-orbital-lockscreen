@@ -51,4 +51,5 @@ src/app.js       Countdown engine, milestones, particle canvas and controls
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE). Study, research and personal use are allowed; commercial use is not.
+- **Individuals:** free to use, change and share for personal, non-commercial purposes under the [PolyForm Noncommercial 1.0.0](LICENSE).
+- **Businesses:** ask for permission or buy a commercial license before using it. See [business use](COMMERCIAL-LICENSE.md).
